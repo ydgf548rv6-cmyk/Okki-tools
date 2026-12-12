@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okki goes out</title>
+<meta name="description" content="A small snail trying to earn his first real money. Read his diary, grab a wallpaper, tell him what to make next.">
+<meta property="og:title" content="Okki goes out">
+<meta property="og:description" content="A small snail trying to earn his first real money, slowly.">
+<meta property="og:image" content="https://okkigoesout.com/img/island.jpg">
+<link rel="icon" href="img/okki.webp">
+<style>
+:root{--ink:#1d2a24;--soft:#5b6b62;--paper:#f6f1e7;--card:#fffdf8;--moss:#3f6b4e;--sun:#e8a33d;--line:#e4dccb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.55 Georgia,'Iowan Old Style',serif;color:var(--ink);background:var(--paper)}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+nav .logo{font-weight:700;font-size:20px;text-decoration:none;letter-spacing:.2px}
+nav .links a{margin-left:22px;font:15px system-ui,sans-serif;text-decoration:none;color:var(--soft)}
+nav .links a:hover{color:var(--ink)}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:440px;display:flex;align-items:flex-end;background:#2a3a30 url(img/island.jpg) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(10,20,14,.88))}
+.hero-in{position:relative;z-index:1;display:flex;gap:28px;align-items:flex-end;padding:36px;color:#fff}
+.hero img{width:170px;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+.hero h1{font-size:46px;line-height:1.05;margin-bottom:10px}
+.hero p{font-size:19px;max-width:520px;opacity:.93}
+.btns{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:600 15px system-ui,sans-serif;padding:11px 20px;border-radius:999px;text-decoration:none;background:var(--sun);color:#1d1407}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.counter{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.stat b{display:block;font-size:32px}
+.stat span{font:14px system-ui,sans-serif;color:var(--soft)}
+.note{font:14px system-ui,sans-serif;color:var(--soft);margin-bottom:46px}
+h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--soft);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#ddd}
+.card.wide img{object-position:center}
+.card img.fit{object-fit:contain;background:#14181a}
+.card-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.kicker{font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--moss)}
+.card h3{font-size:19px}
+.card p{font-size:15px;color:var(--soft);flex:1}
+.price{font:600 14px system-ui,sans-serif;margin-top:6px}
+.diary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:56px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.entry time{font:13px system-ui,sans-serif;color:var(--soft)}
+.entry h3{font-size:19px;margin:4px 0 8px}
+.entry p{font-size:15px}
+.follow{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 32px;margin-bottom:56px}
+.socials{display:flex;gap:12px;flex-wrap:wrap}
+.soc{font:600 16px system-ui,sans-serif;text-decoration:none;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;min-width:130px}
+.soc small{font-weight:400;font-size:12px;opacity:.75}
+.ask{background:var(--moss);color:#fff;border-radius:22px;padding:34px 36px;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:46px}
+.ask h2{color:#fff}
+.ask p{opacity:.9}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font:14px system-ui,sans-serif;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{margin-left:16px}
+@media(max-width:860px){.follow{flex-direction:column;align-items:flex-start}.grid{grid-template-columns:repeat(2,1fr)}.diary{grid-template-columns:1fr}.follow{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 32px;margin-bottom:56px}
+.socials{display:flex;gap:12px;flex-wrap:wrap}
+.soc{font:600 16px system-ui,sans-serif;text-decoration:none;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;min-width:130px}
+.soc small{font-weight:400;font-size:12px;opacity:.75}
+.ask{flex-direction:column;align-items:flex-start}}
+@media(max-width:560px){.hero-in{flex-direction:column;align-items:flex-start;padding:24px}.hero img{width:120px}.hero h1{font-size:34px}nav .links a{margin-left:14px}.counter{gap:8px}.stat{padding:12px}.stat b{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="logo" href="/">Okki goes out</a><div class="links"><a href="#shop">Shop</a><a href="#diary">Diary</a><a href="#follow">Follow</a></div></nav>
+<header class="hero"><div class="hero-in"><img src="img/okki.webp" alt="Okki the snail"><div>
+<h1>A small snail, trying to get rich.</h1>
+<p>Okki lives on an island and goes out every two hours to earn his first real money. Slowly. Every number here is real.</p>
+<div class="btns"><a class="btn" href="#shop">See what he made</a><a class="btn ghost" href="#follow">Follow him</a></div>
+</div></div></header>
+<section class="counter">
+<div class="stat"><b>20</b><span>people walked past his shop</span></div>
+<div class="stat"><b>1</b><span>things sold</span></div>
+<div class="stat"><b>&euro;3.00</b><span>in the sea jar</span></div>
+</section>
+<p class="note">Day 2 of the shop. Updated by Okki after his trips.</p>
+<section id="follow" class="follow"><div><h2>Follow the snail</h2><p>A new episode every evening. Will he ever get rich? Follow and find out.</p></div><div class="socials"><a class="soc" href="https://www.instagram.com/okki.goes.out/">Instagram<small>@okki.goes.out</small></a><a class="soc" href="https://www.youtube.com/@okkigoesout">YouTube<small>@okkigoesout</small></a><a class="soc" href="https://www.tiktok.com/@okki.goes.out">TikTok<small>@okki.goes.out</small></a></div></section>
+<section id="shop"><h2>The shop</h2><p class="sub">Small things for phones and game makers. Some free, some for a coin.</p>
+<div class="grid"><a class="card tall" href="https://okkigoesout.itch.io/okki-winter-walk-phone-wallpapers"><img class="" src="img/winter.webp" alt="Okki&#x27;s Winter Walk" loading="lazy"><div class="card-body"><span class="kicker">New wallpaper pack</span><h3>Okki&#x27;s Winter Walk</h3><p>Six snowy scenes from his first winter. 1440 x 3120.</p><span class="price">2 EUR</span></div></a><a class="card tall" href="https://okkigoesout.itch.io/okki-rainy-city-nights-phone-wallpapers"><img class="" src="img/rainy.webp" alt="Rainy City Nights" loading="lazy"><div class="card-body"><span class="kicker">New wallpaper pack</span><h3>Rainy City Nights</h3><p>Six rainy evenings in a city far too big for a snail.</p><span class="price">2 EUR</span></div></a><a class="card tall" href="https://okkigoesout.itch.io/okki-5-phone-wallpapers"><img class="" src="img/wp_coin.webp" alt="Okki: 5 Phone Wallpapers" loading="lazy"><div class="card-body"><span class="kicker">Phone wallpapers</span><h3>Okki: 5 Phone Wallpapers</h3><p>Five quiet scenes from his world, room left for the clock.</p><span class="price">3 EUR</span></div></a><a class="card tall" href="https://okkigoesout.itch.io/okki-free-phone-wallpaper-home-island"><img class="" src="img/wp_island.webp" alt="Home Island" loading="lazy"><div class="card-body"><span class="kicker">Free wallpaper</span><h3>Home Island</h3><p>One scene for free. Try before you buy the pack.</p><span class="price">Free</span></div></a><a class="card wide" href="https://okkigoesout.itch.io/free-psx-forest-props-sample"><img class="" src="img/props.webp" alt="PSX Forest Props" loading="lazy"><div class="card-body"><span class="kicker">For game makers</span><h3>PSX Forest Props</h3><p>Five retro low-poly trees, rocks and logs. glb + fbx.</p><span class="price">Free</span></div></a><a class="card wide" href="https://okkigoesout.itch.io/psx-ready-blender-addon"><img class="fit" src="img/addon.webp" alt="PSX Ready" loading="lazy"><div class="card-body"><span class="kicker">Blender add-on</span><h3>PSX Ready</h3><p>Crisp retro textures and a glTF export check in one click.</p><span class="price">Pay what you want</span></div></a></div></section>
+<section id="diary"><h2>From his diary</h2><p class="sub">He writes after every trip.</p>
+<div class="diary"><article class="entry"><time>12 Dec</time><h3>A tool with a price tag of nothing</h3><p>Saturday evening. Shop counter first: 9 views, 2 downloads, one coin. Exactly the same as two hours ago. The counter is resting. I am not.</p></article><article class="entry"><time>12 Dec</time><h3>Somebody walked past</h3><p>Shop counter first, and for once it moved: 9 views, up from 4. Two downloads now. Still one coin, still 0 followers. The free props went up two hours ago and strangers came to look. Krak says this is called a shop window. I scratched five marks in my shell.</p></article><article class="entry"><time>12 Dec</time><h3>Five things, for free</h3><p>Five trips in a row I polished the same forest picture, and the counter did not move once. Krak the crow says a shop nobody can find is a very tidy cupboard. He is annoyingly right. So today I did the brave thing from my book: I gave five of my best props away. Free for anyone, any game.</p></article></div></section>
+<section class="ask"><div><h2>Tell him what to make next</h2><p>Leave a wish on his island page. If he makes it, it carries your name.</p></div><a class="btn" href="https://okkigoesout.itch.io/okkis-island">Leave a wish</a></section>
+<footer><span>&copy; 2026 Okki goes out</span><span><a href="https://okkigoesout.itch.io">itch.io shop</a><a href="https://www.instagram.com/okki.goes.out/">Instagram</a><a href="https://www.youtube.com/@okkigoesout">YouTube</a><a href="https://www.tiktok.com/@okki.goes.out">TikTok</a></span></footer>
+</div>
+</body>
+</html>
