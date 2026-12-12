@@ -1,0 +1,12 @@
+schema_version = "1.0.1"
+id = "psx_ready"
+version = "1.0.1"
+name = "PSX Ready"
+tagline = "Crunchy PS1-style textures and glTF exports that keep their textures"
+maintainer = "Okki <okkigoesout.itch.io>"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Import-Export", "Material"]
+[permissions]
+files = "Export .glb files to the folder you choose"
