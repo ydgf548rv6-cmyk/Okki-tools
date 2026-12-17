@@ -1,4 +1,4 @@
-# PSX Ready (Blender add-on) v1.0.1
+# PSX Ready (Blender add-on) v1.1.0
 
 Two buttons for retro low-poly props:
 1. **PSX-ify Textures**: pixel-sharp (Closest) filtering, shrink textures to 64-512 px, and alpha cut-out for leaves and grass (no black boxes).
@@ -6,9 +6,13 @@ Two buttons for retro low-poly props:
 
 Why: the most common complaint about PSX asset packs is "the textures didn't come through on import". This add-on checks it for you before you ship.
 
+## New in 1.1.0
+- **FBX export that keeps its texture.** Blender's FBX exporter only carries an image wired straight into Base Color, so a material that mixes the texture with vertex colour exports grey. PSX Ready now wires the image straight in just for the export (your material is put back afterwards), embeds the texture, and re-imports each .fbx to check it. Pick Format: .glb, .fbx or Both.
+- Tested: 3 mixed-material props + 2 plain ones, .fbx 5/5 and Both 10/10 textured; the same mixed prop exported by plain Blender FBX came back with no texture.
+
 ## Install (Blender 4.2 or newer)
 1. Edit > Preferences > Get Extensions > the arrow menu (top right) > Install from Disk.
-2. Pick `psx_ready_v1.0.1.zip`. Tick it on.
+2. Pick `psx_ready_v1.1.0.zip`. Tick it on.
 3. In the 3D Viewport press N, open the **PSX Ready** tab.
 
 ## Use
