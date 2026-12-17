@@ -3,7 +3,7 @@
 bl_info = {
     "name": "PSX Ready",
     "author": "Okki (okkigoesout)",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (4, 2, 0),
     "location": "3D Viewport > Sidebar (N) > PSX Ready",
     "description": "Crunchy PS1-style textures and glTF exports whose textures actually arrive in the game engine",
@@ -89,6 +89,54 @@ def _textures_ok(objs):
     return len(imgs) > 0 and all(i.size[0] > 0 for i in imgs)
 
 
+def _fbx_wire(objs):
+    """Blender's FBX exporter only carries an image wired STRAIGHT into Base Color.
+    If a material mixes its image (with vertex colour, a MixRGB, etc.), link the first
+    image straight to Base Color for the export. Returns a list to undo it afterwards."""
+    undo = []
+    for mat in _materials(objs):
+        p = _principled(mat)
+        if not p:
+            continue
+        bc = p.inputs.get("Base Color")
+        if bc is None:
+            continue
+        if bc.is_linked and bc.links[0].from_node.type == 'TEX_IMAGE':
+            continue
+        imgs = [n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
+        if not imgs:
+            continue
+        old = bc.links[0].from_socket if bc.is_linked else None
+        mat.node_tree.links.new(imgs[0].outputs["Color"], bc)
+        undo.append((mat, old))
+    return undo
+
+
+def _fbx_unwire(undo):
+    for mat, old in undo:
+        p = _principled(mat)
+        bc = p.inputs.get("Base Color")
+        for l in list(bc.links):
+            mat.node_tree.links.remove(l)
+        if old is not None:
+            mat.node_tree.links.new(old, bc)
+
+
+def _fbx_textures_ok(meshes):
+    for o in meshes:
+        for s in o.material_slots:
+            m = s.material
+            if not (m and m.use_nodes):
+                return False
+            p = _principled(m)
+            if not p or not p.inputs["Base Color"].is_linked:
+                return False
+            n = p.inputs["Base Color"].links[0].from_node
+            if n.type != 'TEX_IMAGE' or not n.image or n.image.size[0] == 0:
+                return False
+    return len(meshes) > 0
+
+
 # ---------- operators ----------
 class PSXREADY_OT_textures(bpy.types.Operator):
     """Make the selected objects' textures crunchy and pixel-sharp like a PS1 game"""
@@ -151,7 +199,7 @@ def _has_image_texture(o):
 
 
 class PSXREADY_OT_export_check(bpy.types.Operator):
-    """Export each selected object as its own .glb, then re-import every file and check the textures came along"""
+    """Export each selected object as its own .glb and/or .fbx, then re-import every file and check the textures came along"""
     bl_idname = "psx_ready.export_check"
     bl_label = "Export + Check"
     bl_options = {'REGISTER'}
@@ -175,10 +223,24 @@ class PSXREADY_OT_export_check(bpy.types.Operator):
             bpy.ops.object.select_all(action='DESELECT')
             o.select_set(True)
             context.view_layer.objects.active = o
-            fp = os.path.join(out, bpy.path.clean_name(o.name) + ".glb")
-            bpy.ops.export_scene.gltf(filepath=fp, export_format='GLB', use_selection=True,
-                                      export_apply=True, export_yup=True)
-            files.append(fp)
+            name = bpy.path.clean_name(o.name)
+            if s.fmt in ('GLB', 'BOTH'):
+                fp = os.path.join(out, name + ".glb")
+                bpy.ops.export_scene.gltf(filepath=fp, export_format='GLB', use_selection=True,
+                                          export_apply=True, export_yup=True)
+                files.append(fp)
+            if s.fmt in ('FBX', 'BOTH'):
+                fp = os.path.join(out, name + ".fbx")
+                undo = _fbx_wire([o])
+                try:
+                    bpy.ops.export_scene.fbx(filepath=fp, use_selection=True, path_mode='COPY',
+                                             embed_textures=True, apply_scale_options='FBX_SCALE_ALL',
+                                             bake_space_transform=True)
+                finally:
+                    _fbx_unwire(undo)
+                files.append(fp)
+                if name + ".glb" in untextured:
+                    untextured.add(name + ".fbx")
         # restore selection
         for o in objs:
             o.select_set(True)
@@ -194,10 +256,15 @@ class PSXREADY_OT_export_check(bpy.types.Operator):
                 skipped.append(os.path.basename(fp))
                 continue
             before = set(bpy.data.objects)
-            bpy.ops.import_scene.gltf(filepath=fp)
+            fbx = fp.lower().endswith(".fbx")
+            if fbx:
+                bpy.ops.import_scene.fbx(filepath=fp)
+            else:
+                bpy.ops.import_scene.gltf(filepath=fp)
             new = [o for o in bpy.data.objects if o not in before]
             meshes = [o for o in new if o.type == 'MESH']
-            if meshes and _textures_ok(meshes):
+            ok = _fbx_textures_ok(meshes) if fbx else (meshes and _textures_ok(meshes))
+            if ok:
                 good += 1
             else:
                 bad.append(os.path.basename(fp))
@@ -223,6 +290,10 @@ class PSXReadySettings(bpy.types.PropertyGroup):
         ('OFF', "Keep", "Keep texture size"),
         ('64', "64 px", ""), ('128', "128 px", ""), ('256', "256 px", ""), ('512', "512 px", "")],
         default='128')
+    fmt: EnumProperty(name="Format", items=[
+        ('GLB', ".glb", "glTF binary (Godot, Unity with glTFast, web)"),
+        ('FBX', ".fbx", "FBX with the texture embedded (Unity, Unreal)"),
+        ('BOTH', "Both", "One .glb and one .fbx per object")], default='GLB')
     alpha_cutout: BoolProperty(name="Alpha cut-out (leaves, grass)", default=True)
     out_dir: StringProperty(name="Export folder", subtype='DIR_PATH', default="//psx_export/")
     last_result: StringProperty(name="Last check", default="")
@@ -245,6 +316,7 @@ class PSXREADY_PT_panel(bpy.types.Panel):
         col.label(text="2. Game-ready")
         col.operator("psx_ready.origin_base", icon='PIVOT_CURSOR')
         col.prop(s, "out_dir")
+        col.prop(s, "fmt")
         col.operator("psx_ready.export_check", icon='EXPORT')
         if s.last_result:
             col.separator()
