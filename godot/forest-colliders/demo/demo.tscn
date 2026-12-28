@@ -1,0 +1,170 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://demo/demo.gd" id="demo_gd"]
+[ext_resource type="Script" path="res://demo/player.gd" id="player_gd"]
+[ext_resource type="Script" path="res://demo/collider_view.gd" id="view_gd"]
+[ext_resource type="Script" path="res://addons/forest_colliders/forest_colliders.gd" id="forest_gd"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.56, 0.63, 0.61, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.8, 0.82, 1)
+ambient_light_energy = 0.75
+fog_enabled = true
+fog_light_color = Color(0.56, 0.63, 0.61, 1)
+fog_density = 0.035
+
+[sub_resource type="FastNoiseLite" id="noise"]
+noise_type = 3
+frequency = 0.06
+
+[sub_resource type="Gradient" id="groundcolors"]
+offsets = PackedFloat32Array(0.3, 0.5, 0.7)
+colors = PackedColorArray(0.16, 0.2, 0.11, 1, 0.23, 0.28, 0.14, 1, 0.3, 0.29, 0.17, 1)
+interpolation_mode = 1
+
+[sub_resource type="NoiseTexture2D" id="groundtex"]
+width = 128
+height = 128
+seamless = true
+color_ramp = SubResource("groundcolors")
+noise = SubResource("noise")
+
+[sub_resource type="StandardMaterial3D" id="groundmat"]
+albedo_texture = SubResource("groundtex")
+roughness = 1.0
+uv1_scale = Vector3(40, 40, 40)
+texture_filter = 2
+
+[sub_resource type="PlaneMesh" id="groundmesh"]
+material = SubResource("groundmat")
+size = Vector2(320, 320)
+
+[sub_resource type="WorldBoundaryShape3D" id="groundshape"]
+
+[sub_resource type="CapsuleShape3D" id="playershape"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="CylinderShape3D" id="trunk"]
+radius = 0.22
+height = 3.0
+
+[sub_resource type="StandardMaterial3D" id="green"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.15, 1, 0.25, 0.8)
+no_depth_test = true
+disable_fog = true
+
+[sub_resource type="TorusMesh" id="ringmesh"]
+material = SubResource("green")
+inner_radius = 11.9
+outer_radius = 12.1
+rings = 96
+ring_segments = 4
+
+[node name="Demo" type="Node3D"]
+script = ExtResource("demo_gd")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.383, 0.3214, 0, 0.6428, 0.766, -0.5, -0.6634, 0.5567, 0, 12, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 35.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("groundmesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("groundshape")
+
+[node name="Pines" type="MultiMeshInstance3D" parent="."]
+
+[node name="RoundTrees" type="MultiMeshInstance3D" parent="."]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("player_gd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("playershape")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+fov = 65.0
+far = 150.0
+
+[node name="ForestColliders" type="Node3D" parent="." node_paths=PackedStringArray("target", "sources")]
+script = ExtResource("forest_gd")
+target = NodePath("../Player")
+sources = [NodePath("../Pines")]
+shape = SubResource("trunk")
+radius = 12.0
+keep_margin = 2.0
+
+[node name="ColliderView" type="Node3D" parent="." node_paths=PackedStringArray("forest")]
+visible = false
+script = ExtResource("view_gd")
+forest = NodePath("../ForestColliders")
+material = SubResource("green")
+
+[node name="Ring" type="MeshInstance3D" parent="ColliderView"]
+cast_shadow = 0
+mesh = SubResource("ringmesh")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Info" type="Label" parent="HUD"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 400.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+
+[node name="Help" type="Label" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -52.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "WASD walk   Shift run   Space jump   Mouse look   Esc free mouse
+Left click chop tree   R bring trees back   C show colliders"
+vertical_alignment = 2
+
+[node name="Crosshair" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -12.0
+offset_right = 10.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
