@@ -1,0 +1,8 @@
+Forest Colliders demo project
+Made by okkigoesout (https://okkigoesout.itch.io)
+
+Licence: CC0 1.0 (public domain). Use in free and commercial games, edit freely.
+It covers everything in this folder: scripts, scenes and the two tree models.
+
+Full text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+The files are provided "as is", without any warranty.
